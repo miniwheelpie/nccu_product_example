@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>30-Day Outfit Challenge</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:#efe7df;color:#2d2326;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#app{max-width:430px;height:100vh;height:100dvh;margin:0 auto;background:#fbf6f1;position:relative;display:flex;flex-direction:column;overflow:hidden}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #eadfd6;background:#fbf6f1}
+.hdr h1{font-size:15px;font-weight:700}
+.link{font-size:13px;color:#a43f63;text-decoration:underline;padding:6px}
+.main{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column}
+.main>*{flex-shrink:0}
+.tile .th{width:34px;aspect-ratio:3/4;border-radius:4px;font-size:7px;line-height:1.1;overflow:hidden;word-break:break-all;display:flex;align-items:center;justify-content:center;color:#4a3c41;margin-top:2px}
+.bg.theme{font-size:18px;font-weight:700;text-align:center;padding:8px}
+.nav{display:flex;border-top:1px solid #eadfd6;background:#fff;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;font-size:12px;color:#8a7b80}
+.nav button.on{color:#a43f63;font-weight:700}
+.nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn{background:#a43f63;color:#fff;border-radius:999px;padding:12px 24px;font-weight:600;font-size:15px}
+.btn:disabled{background:#d9cdd2;cursor:not-allowed}
+.full{display:flex;flex-direction:column;height:100%;padding:24px}
+.full .top{display:flex;justify-content:space-between;align-items:center;min-height:36px}
+.full .mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.full .foot{display:flex;justify-content:flex-end;padding-top:16px}
+.muted{color:#8a7b80;font-size:13px}
+.big{font-size:21px;line-height:1.5;font-weight:600}
+.title{font-size:26px;font-weight:800;line-height:1.25}
+.dots{display:flex;gap:6px;justify-content:center;padding:8px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#e0d3d9}
+.dots i.on{background:#a43f63}
+h2{font-size:18px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.tile{aspect-ratio:1/1.1;border-radius:10px;background:#fff;border:1px solid #eadfd6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;font-size:10px;text-align:center;line-height:1.15;width:100%}
+.tile b{font-size:16px}
+.tile.today{border:2px solid #a43f63;background:#fdecf2;color:#a43f63;font-weight:700}
+.tile.grey{background:#ece6e2;color:#a39a9d}
+.tile.later{background:#f4efeb;color:#b4aaad}
+.tile.tomorrow{border:2px dashed #a43f63;color:#a43f63;font-weight:700}
+.ph{aspect-ratio:3/4;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#4a3c41;text-align:center;padding:4px;overflow:hidden;word-break:break-all}
+.bg{aspect-ratio:16/9;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#4a3c41;margin:8px 0}
+.plain{background:#e3dcd7}
+.dayno{font-size:13px;color:#a43f63;font-weight:700}
+.task{font-size:14px;color:#5b4d52}
+.hint{font-size:14px;margin:12px 0;font-weight:600}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:start}
+.slot{aspect-ratio:3/4;border:2px dashed #cdbfc5;border-radius:10px;font-size:28px;color:#b9a9b0;width:100%;background:#fff}
+.sw{position:relative}
+.sw .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.92);font-size:17px;line-height:26px}
+.pick{margin-top:6px;width:100%;padding:7px 2px;border-radius:8px;border:1px solid #a43f63;color:#a43f63;font-size:12px;font-weight:600;background:#fff}
+.pick.on{background:#a43f63;color:#fff}
+.sw.final .ph{outline:3px solid #a43f63}
+.act{position:sticky;bottom:0;display:flex;justify-content:flex-end;padding-top:12px;margin-top:auto;background:linear-gradient(rgba(251,246,241,0),#fbf6f1 40%)}
+.prevtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.prevtop h2{margin:0}
+.pv{max-width:260px;margin:0 auto;width:100%}
+.priv{font-size:14px;margin:14px 0;text-align:center}
+.tcard{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid #eadfd6;border-radius:12px;padding:12px;margin-bottom:14px;text-align:left;width:100%}
+.tcard small{display:block;color:#a43f63;font-weight:700;font-size:12px}
+.tcard b{font-size:14px}
+.tcard .mini{width:64px;height:40px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;font-size:9px;color:#4a3c41}
+.tcard.soft{color:#8a7b80;font-size:14px;display:block}
+.ov{position:absolute;inset:0;background:rgba(45,35,38,.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.card{background:#fff;border-radius:16px;padding:18px;width:100%;max-height:90%;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.card .pv{margin:0 auto}
+.chipwrap{position:relative}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;position:relative;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.ar{position:absolute;top:0;bottom:10px;width:34px;display:none;align-items:center;pointer-events:none;color:#a43f63;font-size:22px;font-weight:700;z-index:2}
+.ar.r{right:0;justify-content:flex-end;background:linear-gradient(to right,rgba(251,246,241,0),#fbf6f1 65%)}
+.ar.l{left:0;justify-content:flex-start;background:linear-gradient(to left,rgba(251,246,241,0),#fbf6f1 65%)}
+.chip{flex:none;padding:6px 12px;border-radius:999px;border:1px solid #cdbfc5;font-size:13px;background:#fff}
+.chip.on{background:#a43f63;color:#fff;border-color:#a43f63}
+.chip.off{background:#ece6e2;color:#b4aaad;border-color:#ece6e2;cursor:not-allowed}
+.posts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.post p{font-size:13px;margin-top:4px;text-align:center}
+.acts{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:4px}
+.heart{font-size:22px;line-height:1;color:#a43f63;padding:2px 6px}
+.cmtbtn{font-size:12px;border:1px solid #cdbfc5;border-radius:999px;padding:4px 10px;background:#fff}
+.cm{font-size:12px;text-align:left;white-space:pre-wrap;word-break:break-word;margin-top:4px}
+.post .cm{text-align:left}
+.ta{width:100%;min-height:90px;border:1px solid #cdbfc5;border-radius:10px;padding:10px;font:inherit;font-size:16px;resize:vertical}
+.empty{color:#8a7b80;text-align:center;padding:30px 0}
+.card img{width:100%;max-width:260px;margin:0 auto;border-radius:10px}
+a.btn{text-decoration:none;text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ---------- Sample data (section 5 of the brief). Edit here to try the edge cases. ---------- */
+const CSV = `type,key,day,text,status,background_file,outfit_file,posts
+intro,P1,,"You have a full wardrobe and a photo outing coming up. Before you buy something new, try building an outfit from what you already own.",,,,
+intro,P2,,"Each day for 30 days you get one scenario. Start by looking at what other people made for the same day.",,,,
+intro,P3,,"Then put together up to three outfits from your own clothes, one photo per slot. Pick your favorite, preview it, and send it.",,,,
+guide,G1,,"Open Home to see all 30 days and where you are today.",,,,
+guide,G2,,"Open Shared to see what other people made for today's scenario.",,,,
+guide,G3,,"Open Outfit to read today's scenario, then add a photo for up to three outfits. One is enough.",,,,
+guide,G4,,"Pick your favorite, tap Confirm to preview it, then tap Send.",,,,
+day,D1,1,Cozy cafe date,done,bg01.jpg,my01.jpg,nori:post1a.jpg;minty:post1b.jpg;bluebird:post1c.jpg
+day,D2,2,Rainy-day commute,done,bg02.jpg,my02.jpg,sunny_side:post2a.jpg;plum_tea:post2b.jpg
+day,D3,3,Birthday dinner,missed,bg03.jpg,,plum_tea:post3a.jpg;minty:post3b.jpg
+day,D4,4,Bookstore afternoon,done,bg04.jpg,my04.jpg,bluebird:post4a.jpg;sunny_side:post4b.jpg;nori:post4c.jpg
+day,D5,5,Beach walk,done,bg05.jpg,my05.jpg,minty:post5a.jpg;plum_tea:post5b.jpg
+day,D6,6,Night market,missed,bg06.jpg,,nori:post6a.jpg;bluebird:post6b.jpg
+day,D7,7,Castle-style cafe,today,bg07.jpg,,bluebird:post7a.jpg;plum_tea:post7b.jpg;nori:post7c.jpg;sunny_side:post7d.jpg
+day,D8,8,Hiking day,future,bg08.jpg,,
+day,D9,9,Office party,future,,,
+day,D10,10,Winter market,future,,,
+sample,S1,,Sample outfit photos for the slots,,,sample1.jpg;sample2.jpg;sample3.jpg,`;
+
+function parseCSV(t){
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){row.push(f);f='';}
+    else if(c==='\n'){row.push(f);rows.push(row);row=[];f='';}
+    else if(c!=='\r') f+=c;
+  }
+  if(f!==''||row.length){row.push(f);rows.push(row);}
+  return rows;
+}
+const rows=parseCSV(CSV), head=rows[0];
+const recs=rows.slice(1).map(r=>{const o={};head.forEach((h,i)=>o[h]=r[i]||'');return o;});
+const INTRO=recs.filter(r=>r.type==='intro').map(r=>r.text);
+const GUIDE=recs.filter(r=>r.type==='guide').map(r=>r.text);
+const DAYS=recs.filter(r=>r.type==='day').map(r=>({
+  day:+r.day,text:r.text,status:r.status,bg:r.background_file,outfit:r.outfit_file,
+  posts:r.posts?r.posts.split(';').map(p=>{const a=p.split(':');return{nick:a[0],file:a[1]};}):[]
+}));
+const SAMPLES=(recs.find(r=>r.type==='sample')||{outfit_file:''}).outfit_file.split(';').filter(Boolean);
+const getDay=n=>DAYS.find(d=>d.day===n);
+const TODAY=7, TOTAL=30;
+const SAMPLE_COLORS=['#e8a0b4','#8fb8e0','#a9d6a0'];
+
+/* ---------- State (nothing is saved; a reload starts over) ---------- */
+const S={screen:'intro',introPage:0,guide:null,tab:'home',slots:[null,null,null],picked:null,
+  preview:false,sent:false,joined:false,filter:TODAY,popup:null,tomorrowOpen:false,saveImg:null,lock:0,chipScroll:null,likes:{},comments:{},cmt:null,keep:false};
+
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hue=(n,o)=>`hsl(${(n*47+o)%360},55%,${o?84:78}%)`;
+const sampleColor=i=>SAMPLE_COLORS[i%SAMPLE_COLORS.length];
+const photo=(file,color)=>file?`<div class="ph" style="background:${color}">${esc(file)}</div>`:`<div class="ph plain"></div>`;
+const bgBlock=(file,n)=>file?`<div class="bg" style="background:${hue(n,120)}">${esc(file)}</div>`:`<div class="bg plain"></div>`;
+const pickedFile=()=>SAMPLES[S.slots[S.picked]]||'';
+
+/* ---------- Views ---------- */
+function vIntro(){
+  const i=S.introPage, last=i===INTRO.length-1;
+  return `<div class="full">
+    <div class="top"><span class="muted">${i+1} of ${INTRO.length}</span><button class="link" data-a="skip">Skip</button></div>
+    <div class="mid"><p class="big">${esc(INTRO[i])}</p></div>
+    <div class="dots">${INTRO.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+    <div class="foot"><button class="btn" data-a="${last?'start':'next'}">${last?'Start':'Next'}</button></div>
+  </div>`;
+}
+function vJoin(){
+  return `<div class="full"><div class="top"></div>
+    <div class="mid"><h1 class="title">30-Day Outfit Challenge</h1></div>
+    <div class="foot" style="justify-content:stretch"><button class="btn" style="width:100%" data-a="join">Join the challenge</button></div>
+  </div>`;
+}
+function vGuide(){
+  const g=S.guide, i=g.step, last=i===GUIDE.length-1;
+  return `<div class="full">
+    <div class="top"><span class="muted">How it works · ${i+1} of ${GUIDE.length}</span>${g.fromJoin?'':'<button class="link" data-a="gclose">Close</button>'}</div>
+    <div class="mid"><p class="big">${esc(GUIDE[i])}</p></div>
+    <div class="dots">${GUIDE.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+    <div class="foot"><button class="btn" data-a="${last?'gdone':'gnext'}">${last?'Got it':'Next'}</button></div>
+  </div>`;
+}
+function tomorrowCard(){
+  const d=getDay(8);
+  if(!d||!d.text) return `<div class="tcard soft">Tomorrow's scenario is coming</div>`;
+  const mini=`<span class="mini" style="background:${hue(8,120)}">${esc(d.text)}</span>`;
+  return `<button class="tcard" data-a="tomorrow"><div><small>Tomorrow</small><b>Day 8 · ${esc(d.text)}</b></div>${mini}</button>`;
+}
+function tile(n){
+  const d=getDay(n);
+  if(n===TODAY) return `<button class="tile today" data-a="tile" data-n="${n}"><b>${n}</b>${S.sent?'Done':'Today'}</button>`;
+  if(n===8 && S.sent && d && d.text) return `<button class="tile tomorrow" data-a="tile" data-n="${n}"><b>${n}</b>Tomorrow</button>`;
+  if(d && d.status==='done') return `<button class="tile" data-a="tile" data-n="${n}"><b>${n}</b><span class="th" style="background:${hue(n,0)}">${esc(d.outfit)}</span></button>`;
+  if(d) return `<div class="tile grey"><b>${n}</b>${esc(d.text)}</div>`;
+  return `<button class="tile later" data-a="tile" data-n="${n}"><b>${n}</b></button>`;
+}
+function vHome(){
+  let h=`<h2>Your 30 days</h2>`;
+  if(S.sent) h+=tomorrowCard();
+  h+=`<div class="grid">`;
+  for(let n=1;n<=TOTAL;n++) h+=tile(n);
+  return h+`</div>`;
+}
+function vShared(){
+  let chips=`<div class="chipwrap"><span class="ar l">‹</span><div class="chips">`;
+  for(let n=1;n<=10;n++){
+    chips+= n<=TODAY ? `<button class="chip ${S.filter===n?'on':''}" data-a="filter" data-n="${n}">Day ${n}</button>`
+                     : `<span class="chip off">Day ${n}</span>`;
+  }
+  chips+=`</div><span class="ar r">›</span></div>`;
+  const d=getDay(S.filter);
+  let posts=[];
+  if(S.filter===TODAY && S.sent) posts.push({you:true});
+  if(d) d.posts.forEach(p=>posts.push(p));
+  let body;
+  if(!posts.length) body=`<p class="empty">No posts for this day yet</p>`;
+  else body=`<div class="posts">`+posts.map(p=>{
+    const k=S.filter+':'+(p.you?'you':p.file), on=!!S.likes[k];
+    const img=p.you?photo(pickedFile(),sampleColor(S.slots[S.picked])):photo(p.file,hue(S.filter*3+p.nick.length,40));
+    const name=p.you?'<b>You</b>':esc(p.nick);
+    const acts=`<div class="acts"><button class="heart" data-a="like" data-k="${esc(k)}" aria-pressed="${on}" aria-label="${on?'Unlike':'Like'}">${on?'♥':'♡'}</button><button class="cmtbtn" data-a="comment" data-k="${esc(k)}">Comment</button></div>`;
+    const cms=(S.comments[k]||[]).map(t=>`<p class="cm"><b>You</b>: ${esc(t)}</p>`).join('');
+    return `<div class="post">${img}<p>${name}</p>${acts}${cms}</div>`;
+  }).join('')+`</div>`;
+  return `<h2>Shared</h2>${chips}${body}`;
+}
+function vOutfit(){
+  const d=getDay(TODAY)||{text:'',bg:''};
+  let slots='';
+  for(let i=0;i<3;i++){
+    const s=S.slots[i];
+    if(s==null) slots+=`<button class="slot" data-a="fill" data-i="${i}" aria-label="Add photo to slot ${i+1}">+</button>`;
+    else slots+=`<div class="sw ${S.picked===i?'final':''}">${photo(SAMPLES[s],sampleColor(s))}
+      <button class="x" data-a="remove" data-i="${i}" aria-label="Remove">×</button>
+      <button class="pick ${S.picked===i?'on':''}" data-a="pick" data-i="${i}">${S.picked===i?'Final look':'Pick this one'}</button></div>`;
+  }
+  return `<div class="dayno">Day ${TODAY} / ${TOTAL}</div><h2>${esc(d.text)}</h2>${bgBlock(d.bg,TODAY)}
+    <p class="task">Add a photo for up to three outfits. One is enough.</p>
+    <p class="hint">Wear it and take a photo. Your face is optional.</p>
+    <div class="slots">${slots}</div>
+    <div class="act"><button class="btn" data-a="confirm" ${S.picked==null?'disabled':''}>Confirm</button></div>`;
+}
+function vPreview(){
+  return `<div class="prevtop"><h2>Preview</h2><button class="link" data-a="edit">Edit</button></div>
+    <div class="pv">${photo(pickedFile(),sampleColor(S.slots[S.picked]))}</div>
+    <p class="priv">Your photo will be visible to everyone in the challenge.</p>
+    <div class="act"><button class="btn" data-a="send">Send</button></div>`;
+}
+function vDone(){
+  return `<h2>Day ${TODAY} complete</h2>
+    <div class="pv">${photo(pickedFile(),sampleColor(S.slots[S.picked]))}</div>
+    <div style="display:flex;justify-content:center;margin:14px 0"><button class="btn" data-a="share">Share</button></div>
+    ${tomorrowCard()}`;
+}
+function modal(){
+  if(S.cmt){
+    const c=S.cmt;
+    if(c.step==='edit') return `<div class="ov" data-a="noop"><div class="card" data-a="noop"><h2>Comment</h2>
+      <textarea class="ta" data-in="cmt" maxlength="300" rows="3" aria-label="Your comment">${esc(c.text)}</textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center"><button class="link" data-a="closeModal">Cancel</button>
+      <button class="btn" data-a="cconfirm" ${c.text.trim()?'':'disabled'}>Confirm</button></div></div></div>`;
+    return `<div class="ov" data-a="noop"><div class="card" data-a="noop"><div class="prevtop"><h2>Preview</h2><button class="link" data-a="cedit">Edit</button></div>
+      <p class="cm" style="font-size:15px">${esc(c.text.trim())}</p>
+      <p class="priv" style="margin:0">Your comment will be visible to everyone in the challenge.</p>
+      <div style="display:flex;justify-content:flex-end"><button class="btn" data-a="csend">Send</button></div></div></div>`;
+  }
+  if(S.popup){
+    const n=S.popup, d=getDay(n);
+    const inner=(d&&d.status==='done')
+      ? `<div class="dayno">Day ${n}</div><h2>${esc(d.text)}</h2><div class="pv">${photo(d.outfit,hue(n,0))}</div>`
+      : `<div class="dayno">Day ${n}</div><h2>Theme not shown yet</h2>`;
+    return `<div class="ov" data-a="closeModal"><div class="card" data-a="noop">${inner}<button class="btn" data-a="closeModal">Close</button></div></div>`;
+  }
+  if(S.tomorrowOpen){
+    const d=getDay(8);
+    return `<div class="ov" data-a="closeModal"><div class="card" data-a="noop">
+      <div class="dayno">Day 8</div><h2>${esc(d.text)}</h2><div class="bg theme" style="background:${hue(8,120)}">${esc(d.text)}</div><p class="priv" style="margin:0">Starts tomorrow</p>
+      <button class="btn" data-a="closeModal">Close</button></div></div>`;
+  }
+  if(S.saveImg){
+    return `<div class="ov" data-a="closeModal"><div class="card" data-a="noop"><h2>Save this image</h2>
+      <img src="${S.saveImg}" alt="Your final look">
+      <a class="btn" href="${S.saveImg}" download="day7-outfit.png">Save image</a>
+      <button class="link" data-a="closeModal">Close</button></div></div>`;
+  }
+  return '';
+}
+const ICON={
+  home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
+  outfit:'<svg viewBox="0 0 24 24"><path d="M12 7a2 2 0 1 0-2-2"/><path d="M12 7v2l9 6H3l9-6"/></svg>',
+  shared:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>'
+};
+function vApp(){
+  let main;
+  if(S.tab==='home') main=vHome();
+  else if(S.tab==='shared') main=vShared();
+  else main=S.sent?vDone():(S.preview?vPreview():vOutfit());
+  const nav=['home','outfit','shared'].map(t=>
+    `<button class="${S.tab===t?'on':''}" data-a="tab" data-t="${t}">${ICON[t]}${t[0].toUpperCase()+t.slice(1)}</button>`).join('');
+  return `<div class="hdr"><h1>30-Day Outfit Challenge</h1><button class="link" data-a="howto">How it works</button></div>
+    <div class="main">${main}</div><div class="nav">${nav}</div>`;
+}
+function setupChips(){
+  const c=document.querySelector('.chips'); if(!c) return;
+  const wrap=c.parentNode;
+  const upd=()=>{
+    wrap.querySelector('.ar.l').style.display=c.scrollLeft>2?'flex':'none';
+    wrap.querySelector('.ar.r').style.display=(c.scrollLeft+c.clientWidth<c.scrollWidth-2)?'flex':'none';
+  };
+  if(S.chipScroll==null){
+    const sel=c.querySelector('.chip.on');
+    if(sel) c.scrollLeft=Math.max(0,sel.offsetLeft-(c.clientWidth-sel.offsetWidth)/2);
+  } else c.scrollLeft=S.chipScroll;
+  c.addEventListener('scroll',upd); upd();
+}
+function render(){
+  const el=document.getElementById('app');
+  const oc=el.querySelector('.chips'); if(oc) S.chipScroll=oc.scrollLeft;
+  const om=el.querySelector('.main'); const st=(om&&S.keep)?om.scrollTop:0; S.keep=false;
+  let h;
+  if(S.screen==='intro') h=vIntro();
+  else if(S.screen==='join') h=vJoin();
+  else if(S.guide) h=vGuide();
+  else h=vApp()+modal();
+  el.innerHTML=h;
+  const nm=el.querySelector('.main'); if(nm) nm.scrollTop=st;
+  setupChips();
+  if(S.cmt&&S.cmt.step==='edit'){ const ta=el.querySelector('textarea'); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); } }
+}
+
+/* ---------- Share: opens the phone's share sheet, or shows the image to save. Never posts by itself. ---------- */
+async function share(){
+  const c=document.createElement('canvas'); c.width=600; c.height=800;
+  const g=c.getContext('2d');
+  g.fillStyle=sampleColor(S.slots[S.picked]); g.fillRect(0,0,600,800);
+  g.fillStyle='#4a3c41'; g.textAlign='center';
+  g.font='bold 40px sans-serif'; g.fillText('Final look',300,380);
+  g.font='28px sans-serif'; g.fillText(pickedFile(),300,430);
+  try{
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    const file=new File([blob],'day7-outfit.png',{type:'image/png'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file],title:'Day 7 outfit'}); return; }
+      catch(e){ if(e && e.name==='AbortError') return; }
+    }
+  }catch(e){}
+  S.saveImg=c.toDataURL('image/png'); render();
+}
+
+/* ---------- Actions: the page only acts when Betty taps ---------- */
+const PRESERVE=new Set(['like','comment','cconfirm','cedit','csend','closeModal','fill','remove','pick','tomorrow']);
+function act(a,d){
+  S.keep=PRESERVE.has(a);
+  switch(a){
+    case 'skip': case 'start': S.screen='join'; break;
+    case 'next': S.introPage=Math.min(S.introPage+1,INTRO.length-1); break;
+    case 'join':
+      if(S.joined) return;
+      S.joined=true; S.screen='app'; S.tab='home'; S.guide={step:0,fromJoin:true}; S.lock=Date.now()+450; break;
+    case 'gnext': S.guide.step=Math.min(S.guide.step+1,GUIDE.length-1); break;
+    case 'gdone': case 'gclose': S.guide=null; break;
+    case 'howto': S.guide={step:0,fromJoin:false}; break;
+    case 'tab': S.tab=d.t; if(d.t==='shared') S.chipScroll=null; break;
+    case 'tile': {
+      const n=+d.n, x=getDay(n);
+      if(n===TODAY) S.tab='outfit';
+      else if(n===8 && S.sent && x && x.text){ S.tomorrowOpen=true; S.keep=true; }
+      else if(n>10 || (x && x.status==='done')){ S.popup=n; S.keep=true; }
+      break; }
+    case 'like': S.likes[d.k]=!S.likes[d.k]; break;
+    case 'comment': S.cmt={key:d.k,text:'',step:'edit'}; break;
+    case 'cconfirm':
+      if(!S.cmt||!S.cmt.text.trim()) return;
+      S.cmt.step='preview'; S.lock=Date.now()+450; break;
+    case 'cedit': if(S.cmt) S.cmt.step='edit'; break;
+    case 'csend': {
+      if(!S.cmt||S.cmt.step!=='preview') return;
+      const t=S.cmt.text.trim(); if(!t) return;
+      (S.comments[S.cmt.key]=S.comments[S.cmt.key]||[]).push(t);
+      S.cmt=null; S.lock=Date.now()+450; break; }
+    case 'tomorrow': { const x=getDay(8); if(S.sent && x && x.text) S.tomorrowOpen=true; break; }
+    case 'filter': if(+d.n<=TODAY) S.filter=+d.n; break;
+    case 'fill': { const i=+d.i;
+      if(S.slots[i]==null){ const used=S.slots.filter(v=>v!=null); const s=SAMPLES.findIndex((_,k)=>!used.includes(k)); if(s>=0) S.slots[i]=s; }
+      break; }
+    case 'remove': { const i=+d.i; S.slots[i]=null; if(S.picked===i) S.picked=null; break; }
+    case 'pick': { const i=+d.i; S.picked=(S.picked===i)?null:i; break; }
+    case 'confirm': if(S.picked==null) return; S.preview=true; S.lock=Date.now()+450; break;
+    case 'edit': S.preview=false; break;
+    case 'send':
+      if(S.sent||!S.preview||S.picked==null) return;
+      S.sent=true; S.preview=false; S.lock=Date.now()+450; break;
+    case 'share': share(); return;
+    case 'closeModal': S.popup=null; S.tomorrowOpen=false; S.saveImg=null; S.cmt=null; break;
+    case 'noop': return;
+    default: return;
+  }
+  render();
+}
+document.addEventListener('input',e=>{
+  if(e.target.matches&&e.target.matches('[data-in="cmt"]')&&S.cmt){
+    S.cmt.text=e.target.value.slice(0,300);
+    const b=document.querySelector('[data-a="cconfirm"]'); if(b) b.disabled=!S.cmt.text.trim();
+  }
+});
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');
+  if(!el||Date.now()<S.lock) return;
+  act(el.dataset.a,el.dataset);
+});
+render();
+</script>
+</body>
+</html>
