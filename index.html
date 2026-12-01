@@ -68,9 +68,11 @@ h2{font-size:18px;margin-bottom:10px}
 .card{background:#fff;border-radius:16px;padding:18px;width:100%;max-height:90%;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .card .pv{margin:0 auto}
 .chipwrap{position:relative}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;position:relative;scrollbar-width:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;position:relative;scrollbar-width:none}
+.cbar{height:4px;background:#e3dcd7;border-radius:3px;margin:2px 0 12px;position:relative}
+.cthumb{position:absolute;top:0;left:0;height:100%;width:30%;background:#9b8f94;border-radius:3px}
 .chips::-webkit-scrollbar{display:none}
-.ar{position:absolute;top:0;bottom:10px;width:34px;display:none;align-items:center;pointer-events:none;color:#a43f63;font-size:22px;font-weight:700;z-index:2}
+.ar{position:absolute;top:0;bottom:22px;width:34px;display:none;align-items:center;pointer-events:none;color:#a43f63;font-size:22px;font-weight:700;z-index:2}
 .ar.r{right:0;justify-content:flex-end;background:linear-gradient(to right,rgba(251,246,241,0),#fbf6f1 65%)}
 .ar.l{left:0;justify-content:flex-start;background:linear-gradient(to left,rgba(251,246,241,0),#fbf6f1 65%)}
 .chip{flex:none;padding:6px 12px;border-radius:999px;border:1px solid #cdbfc5;font-size:13px;background:#fff}
@@ -143,6 +145,23 @@ const SAMPLE_COLORS=['#e8a0b4','#8fb8e0','#a9d6a0'];
 const S={screen:'intro',introPage:0,guide:null,tab:'home',slots:[null,null,null],picked:null,
   preview:false,sent:false,joined:false,filter:TODAY,popup:null,tomorrowOpen:false,saveImg:null,lock:0,chipScroll:null,likes:{},comments:{},cmt:null,keep:false};
 
+const KEY='outfit-challenge-v1';
+function save(){
+  try{ localStorage.setItem(KEY,JSON.stringify({joined:S.joined,slots:S.slots,picked:S.picked,sent:S.sent,likes:S.likes,comments:S.comments})); }catch(e){}
+}
+function load(){
+  try{
+    const raw=localStorage.getItem(KEY); if(!raw) return;
+    const o=JSON.parse(raw); if(!o||typeof o!=='object'||o.joined!==true) return;
+    const ns=SAMPLES.length;
+    const slots=(Array.isArray(o.slots)&&o.slots.length===3&&o.slots.every(v=>v===null||(Number.isInteger(v)&&v>=0&&v<ns)))?o.slots:[null,null,null];
+    const picked=(Number.isInteger(o.picked)&&o.picked>=0&&o.picked<3&&slots[o.picked]!==null)?o.picked:null;
+    const likes={}; if(o.likes&&typeof o.likes==='object') for(const k in o.likes) if(o.likes[k]===true) likes[k]=true;
+    const comments={}; if(o.comments&&typeof o.comments==='object') for(const k in o.comments){ const a=o.comments[k]; if(Array.isArray(a)) comments[k]=a.filter(x=>typeof x==='string').map(x=>x.slice(0,300)); }
+    S.joined=true; S.slots=slots; S.picked=picked; S.sent=(o.sent===true&&picked!==null);
+    S.likes=likes; S.comments=comments; S.screen='app'; S.tab='home';
+  }catch(e){}
+}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hue=(n,o)=>`hsl(${(n*47+o)%360},55%,${o?84:78}%)`;
 const sampleColor=i=>SAMPLE_COLORS[i%SAMPLE_COLORS.length];
@@ -202,16 +221,17 @@ function vShared(){
     chips+= n<=TODAY ? `<button class="chip ${S.filter===n?'on':''}" data-a="filter" data-n="${n}">Day ${n}</button>`
                      : `<span class="chip off">Day ${n}</span>`;
   }
-  chips+=`</div><span class="ar r">›</span></div>`;
+  chips+=`</div><span class="ar r">›</span><div class="cbar"><i class="cthumb"></i></div></div>`;
   const d=getDay(S.filter);
   let posts=[];
-  if(S.filter===TODAY && S.sent) posts.push({you:true});
+  if(S.filter===TODAY){ if(S.sent) posts.push({you:true}); }
+  else if(d && d.status==='done' && d.outfit) posts.push({you:true,file:d.outfit});
   if(d) d.posts.forEach(p=>posts.push(p));
   let body;
   if(!posts.length) body=`<p class="empty">No posts for this day yet</p>`;
   else body=`<div class="posts">`+posts.map(p=>{
     const k=S.filter+':'+(p.you?'you':p.file), on=!!S.likes[k];
-    const img=p.you?photo(pickedFile(),sampleColor(S.slots[S.picked])):photo(p.file,hue(S.filter*3+p.nick.length,40));
+    const img=p.you?(p.file?photo(p.file,hue(S.filter,0)):photo(pickedFile(),sampleColor(S.slots[S.picked]))):photo(p.file,hue(S.filter*3+p.nick.length,40));
     const name=p.you?'<b>You</b>':esc(p.nick);
     const acts=`<div class="acts"><button class="heart" data-a="like" data-k="${esc(k)}" aria-pressed="${on}" aria-label="${on?'Unlike':'Like'}">${on?'♥':'♡'}</button><button class="cmtbtn" data-a="comment" data-k="${esc(k)}">Comment</button></div>`;
     const cms=(S.comments[k]||[]).map(t=>`<p class="cm"><b>You</b>: ${esc(t)}</p>`).join('');
@@ -295,19 +315,28 @@ function vApp(){
   return `<div class="hdr"><h1>30-Day Outfit Challenge</h1><button class="link" data-a="howto">How it works</button></div>
     <div class="main">${main}</div><div class="nav">${nav}</div>`;
 }
+function updateChips(){
+  const c=document.querySelector('.chips'); if(!c) return;
+  const wrap=c.parentNode, l=wrap.querySelector('.ar.l'), r=wrap.querySelector('.ar.r');
+  const bar=wrap.querySelector('.cbar'), th=wrap.querySelector('.cthumb');
+  const max=c.scrollWidth-c.clientWidth;
+  l.style.display=c.scrollLeft>2?'flex':'none';
+  r.style.display=(c.scrollLeft<max-2)?'flex':'none';
+  if(bar&&th){
+    if(max<=2||!c.scrollWidth){ bar.style.visibility='hidden'; }
+    else{ bar.style.visibility='visible'; th.style.width=(c.clientWidth/c.scrollWidth*100)+'%'; th.style.left=(c.scrollLeft/c.scrollWidth*100)+'%'; }
+  }
+}
 function setupChips(){
   const c=document.querySelector('.chips'); if(!c) return;
-  const wrap=c.parentNode;
-  const upd=()=>{
-    wrap.querySelector('.ar.l').style.display=c.scrollLeft>2?'flex':'none';
-    wrap.querySelector('.ar.r').style.display=(c.scrollLeft+c.clientWidth<c.scrollWidth-2)?'flex':'none';
-  };
   if(S.chipScroll==null){
     const sel=c.querySelector('.chip.on');
     if(sel) c.scrollLeft=Math.max(0,sel.offsetLeft-(c.clientWidth-sel.offsetWidth)/2);
   } else c.scrollLeft=S.chipScroll;
-  c.addEventListener('scroll',upd); upd();
+  c.addEventListener('scroll',updateChips); updateChips();
 }
+window.addEventListener('resize',updateChips);
+window.addEventListener('orientationchange',updateChips);
 function render(){
   const el=document.getElementById('app');
   const oc=el.querySelector('.chips'); if(oc) S.chipScroll=oc.scrollLeft;
@@ -384,12 +413,13 @@ function act(a,d){
     case 'edit': S.preview=false; break;
     case 'send':
       if(S.sent||!S.preview||S.picked==null) return;
-      S.sent=true; S.preview=false; S.lock=Date.now()+450; break;
+      S.sent=true; S.preview=false; S.filter=TODAY; S.chipScroll=null; S.lock=Date.now()+450; break;
     case 'share': share(); return;
     case 'closeModal': S.popup=null; S.tomorrowOpen=false; S.saveImg=null; S.cmt=null; break;
     case 'noop': return;
     default: return;
   }
+  save();
   render();
 }
 document.addEventListener('input',e=>{
@@ -403,6 +433,7 @@ document.addEventListener('click',e=>{
   if(!el||Date.now()<S.lock) return;
   act(el.dataset.a,el.dataset);
 });
+load();
 render();
 </script>
 </body>
