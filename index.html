@@ -250,7 +250,7 @@ function vOutfit(){
       <button class="pick ${S.picked===i?'on':''}" data-a="pick" data-i="${i}">${S.picked===i?'Final look':'Pick this one'}</button></div>`;
   }
   return `<div class="dayno">Day ${TODAY} / ${TOTAL}</div><h2>${esc(d.text)}</h2>${bgBlock(d.bg,TODAY)}
-    <p class="task">Add a photo for up to three outfits. One is enough.</p>
+    <p class="task">Add up to 3 looks, then pick 1 to post.</p>
     <p class="hint">Wear it and take a photo. Your face is optional.</p>
     <div class="slots">${slots}</div>
     <div class="act"><button class="btn" data-a="confirm" ${S.picked==null?'disabled':''}>Confirm</button></div>`;
